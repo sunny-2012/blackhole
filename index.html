@@ -32,7 +32,7 @@
 <button id="tide-start">Start / Reset encounter</button><button id="tide-pause">Pause</button>
 </div><p id="tide-status" role="status"></p>
 <p class="tide-note">Follow the encounter in the black hole’s rest frame. The planet stretches because gravity pulls harder on its near side. At the selected disruption radius, the model releases 640 debris tracers. Their paths follow Schwarzschild gravity and stop at the event horizon (2 M). Outbound tracers have passed 44 M; this alone does not establish permanent escape.</p>
-<p class="tide-note">M = GM/c². The planet types represent illustrative breakup thresholds. Planet size and color are illustrative, and the display advances along a shared simulation clock. The model omits gas pressure, collisions, and the debris’s self-gravity. The camera pans to follow the planet and its debris. The black hole and disk are ray traced, while the planet and debris are projected overlays. The flare is an artistic cue for breakup. Its brightness and temperature are not calculated.</p></section><section id="flight" hidden>
+<p class="tide-note">M = GM/c². The planet types represent illustrative breakup thresholds. Planet size and color are illustrative, and the display advances along a shared simulation clock. The model omits gas pressure, collisions, and the debris’s self-gravity. The camera pans to follow the planet and its debris. The black hole and disk are ray traced, while the planet and debris are projected overlays. Planet scale, glowing fractures, rocky fragments and the flare are cinematic illustrations. Its brightness and temperature are not calculated.</p></section><section id="flight" hidden>
 <div class="flight-stage" id="flight-stage"><canvas id="windshield" aria-label="Spacecraft windshield"></canvas><div class="flight-frame"></div><div id="flight-end" hidden><strong>Event horizon crossed</strong><p>Restart to return to the approach and fly again.</p><button id="flight-restart">Restart mission</button></div><div class="flight-hud"><output id="flight-radius">Radius —</output><output id="flight-speed">Speed —</output><output id="flight-radial">Closing —</output><output id="flight-fuel">Fuel —</output><output id="flight-shadow">Shadow —</output><output id="flight-load">Engine load —</output><output id="flight-tides">Relative tides —</output></div></div>
 <div class="flight-controls flight-settings"><label>Windshield resolution <select id="flight-quality"><option value="480">Low · 480 px</option><option value="960" selected>High · 960 px</option><option value="1440">Ultra · 1440 px</option><option value="1920">Max · 1920 px</option></select></label><output id="flight-pixels" aria-label="Actual render resolution"></output><button id="flight-center">Center view</button><button id="flight-reset">Reset mission</button></div><p id="flight-message" role="status">Choose a mission to begin.</p>
 <div class="flight-controls"><button id="flyby">Flyby</button><button id="descent">Direct descent</button><button id="flight-pause">Pause</button><button id="brake" aria-pressed="false">Retro burn off</button><button id="flight-ray">Test light pulse</button><label>Throttle <input id="throttle" type="range" step="any" min="0" max="100" value="0"></label></div>
@@ -79,7 +79,7 @@ class SpaceRenderer {
   const vertex='attribute vec2 position;void main(){gl_Position=vec4(position,0.,1.);}';
   const fragment=`precision highp float;
 uniform vec2 resolution;
-uniform float time,yaw,pitch,zoom,physical,stars,exposure,cameraR,lookYaw,lookPitch,bank,shiftX,shiftY;
+uniform float time,yaw,pitch,zoom,physical,stars,exposure,cameraR,lookYaw,lookPitch,bank,shiftX,shiftY,cinematic;
 const float PI=3.14159265359;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -111,7 +111,7 @@ vec3 disk(vec3 p,float lambda){
  float g=sqrt(max(.01,1.-3./r))/(1.-omega*lambda)/sqrt(1.-2./max(2.08,cameraR));
  float transfer=mix(.9+.1*g,pow(g,4.),physical);
  float heat=clamp(pow(7./r,.7)*mix(1.,g,physical),0.,1.);
- vec3 color=mix(vec3(1.,.25,.035),vec3(1.,.84,.56),heat);
+ vec3 color=mix(vec3(1.,.25,.035),vec3(1.,.84,.56),heat);color*=mix(vec3(1.),vec3(1.35,.85,.58),cinematic);
  float light=5.*pow(6./r,2.5)*edge*strands*(.45+1.25*turb)*transfer;
  return color*light;
 }
@@ -168,7 +168,7 @@ void main(){
   const use=p=>{gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);const loc=gl.getAttribLocation(p,'position');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);};
   const uniform=(p,n)=>gl.getUniformLocation(p,n);
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);use(this.ray);gl.uniform2f(uniform(this.ray,'resolution'),w,h);
-  for(const k of ['time','yaw','pitch','zoom','physical','stars','exposure'])gl.uniform1f(uniform(this.ray,k),o[k]);for(const [k,v] of Object.entries({cameraR:o.cameraR??45,lookYaw:o.lookYaw??0,lookPitch:o.lookPitch??0,bank:o.bank??0,shiftX:o.shiftX??0,shiftY:o.shiftY??0}))gl.uniform1f(uniform(this.ray,k),v);gl.drawArrays(gl.TRIANGLES,0,6);
+  for(const k of ['time','yaw','pitch','zoom','physical','stars','exposure'])gl.uniform1f(uniform(this.ray,k),o[k]);for(const [k,v] of Object.entries({cameraR:o.cameraR??45,lookYaw:o.lookYaw??0,lookPitch:o.lookPitch??0,bank:o.bank??0,shiftX:o.shiftX??0,shiftY:o.shiftY??0,cinematic:o.cinematic??0}))gl.uniform1f(uniform(this.ray,k),v);gl.drawArrays(gl.TRIANGLES,0,6);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);use(this.post);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.uniform1i(uniform(this.post,'image'),0);gl.uniform2f(uniform(this.post,'resolution'),w,h);gl.uniform1f(uniform(this.post,'bloom'),o.bloom);gl.drawArrays(gl.TRIANGLES,0,6);
  }
 }
@@ -421,20 +421,39 @@ for(const id of ['space-mode','lab-mode','cockpit-mode']){
 $('tide-start').onclick=startTides;
 $('tide-pause').onclick=()=>{if(!tidalRun)return;tidalRun.paused=!tidalRun.paused;$('tide-pause').textContent=tidalRun.paused?'Resume':'Pause';};
 function planetTexture(){
- const image=document.createElement('canvas');image.width=image.height=224;
- const context=image.getContext('2d'),pixels=context.createImageData(224,224);
- for(let y=0;y<224;y++)for(let x=0;x<224;x++){
-  const u=(x-111.5)/110,v=(y-111.5)/110,rr=u*u+v*v;
-  if(rr>=1)continue;
-  const z=Math.sqrt(1-rr),longitude=Math.atan2(u,z),latitude=Math.asin(v);
-  const swirl=Math.sin(longitude*5+latitude*13);
-  const bands=.50+.23*Math.sin(latitude*25+swirl*.42)+.10*Math.sin(latitude*63+longitude*7)+.035*Math.sin(longitude*131+latitude*107);
-  const illumination=.16+.84*Math.max(0,-.48*u-.29*v+.82*z);
-  const limb=Math.pow(1-z,4),i=4*(y*224+x);
-  pixels.data[i]=(155+100*bands)*illumination+limb*25;
-  pixels.data[i+1]=(85+145*bands)*illumination+limb*32;
-  pixels.data[i+2]=(61+120*bands)*illumination+limb*47;
-  pixels.data[i+3]=Math.min(255,(1-rr)*2800);
+ const image=document.createElement('canvas');const n=384;image.width=image.height=n;
+ const context=image.getContext('2d'),pixels=context.createImageData(n,n);
+ function hash(x,y){const h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h);}
+ function noise(x,y){
+  const ix=Math.floor(x),iy=Math.floor(y),a=x-ix,b=y-iy;
+  const u=a*a*(3-2*a),v=b*b*(3-2*b);
+  const left=hash(ix,iy)*(1-u)+hash(ix+1,iy)*u;
+  const right=hash(ix,iy+1)*(1-u)+hash(ix+1,iy+1)*u;
+  return left*(1-v)+right*v;
+ }
+ function clouds(x,y){
+  let value=0,amp=.53;
+  for(let octave=0;octave<6;octave++){
+   value+=amp*noise(x,y);x=x*2.07+11;y=y*2.04+21;amp*=.49;
+  }
+  return value;
+ }
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const u=(x-(n-1)/2)/(n*.489),v=(y-(n-1)/2)/(n*.489),rr=u*u+v*v;
+  if(rr>1.025)continue;
+  const z=Math.sqrt(Math.max(0,1-rr)),lon=Math.atan2(u,z),lat=Math.asin(Math.max(-1,Math.min(1,v)));
+  const sx=lon-.24,sy=lat-.10,d=Math.hypot(sx,sy);
+  const spin=Math.exp(-d*d*4)*2.65,cs=Math.cos(spin),sn=Math.sin(spin);
+  const cx=(sx*cs-sy*sn)*5.6+20,cy=(sx*sn+sy*cs)*9.5+13;
+  const field=clouds(cx+noise(cx*.52,cy*.53)*1.9,cy);
+  const cloud=Math.min(1,Math.max(0,(field-.43)*3.8));
+  const light=.085+.915*Math.max(0,-.87*u-.23*v+.39*z);
+  const rim=Math.pow(1-z,5),warm=rim*Math.max(0,-u);
+  const i=4*(y*n+x);
+  pixels.data[i]=(9+cloud*204)*light+warm*160;
+  pixels.data[i+1]=(36+cloud*177)*light+rim*32+warm*52;
+  pixels.data[i+2]=(77+cloud*142)*light+rim*94;
+  pixels.data[i+3]=Math.min(255,Math.max(0,(1.025-rr)*7200));
  }
  context.putImageData(pixels,0,0);return image;
 }
@@ -449,12 +468,12 @@ function tidalFrame(now,dt){
  const w=tideInk.clientWidth,h=tideInk.clientHeight;
  if(!w||!h)return;
  if(tideInk.width!==w||tideInk.height!==h){tideInk.width=w;tideInk.height=h;tidalLast=0;}
- const zoom=Math.min(.72,w/h*.51);
+ const zoom=Math.min(1.04,w/h*.56), roll=Math.PI-.18;
  const quality=Number($('tide-quality').value);
  const follow=$('tide-camera').value==='follow';
  function unshifted(x,y){
   const k=h*zoom/(.76*(45-y*Math.cos(tidePitch)));
-  return [k*x,k*y*Math.sin(tidePitch),k];
+  const px=k*x,py=k*y*Math.sin(tidePitch);return [Math.cos(roll)*px-Math.sin(roll)*py,Math.sin(roll)*px+Math.cos(roll)*py,k];
  }
  let focus=s.body;
  if(s.broken){
@@ -466,15 +485,15 @@ function tidalFrame(now,dt){
   if(weight)focus={x:x/weight,y:y/weight};else focus=null;
  }
  const [fx,fy]=focus?unshifted(focus.x,focus.y):[s.panX??0,s.panY??0];
- const targetX=follow?Math.max(-w*.38,Math.min(w*.38,fx)):0;
- const targetY=follow?Math.max(-h*.28,Math.min(h*.28,fy)):0;
+ const targetX=follow?Math.max(-w*.38,Math.min(w*.38,fx-w*.24)):0;
+ const targetY=follow?Math.max(-h*.28,Math.min(h*.28,fy+h*.15)):0;
  if(now-tidalLast>(quality>=1440?95:48)||s.cameraMode!==follow||s.cameraQuality!==quality){
   const blend=s.panX===null||s.cameraMode!==follow?1:1-Math.exp(-Math.min(.16,(now-tidalLast)/1000)*6);
   s.panX=(s.panX??targetX)+(targetX-(s.panX??targetX))*blend;
   s.panY=(s.panY??targetY)+(targetY-(s.panY??targetY))*blend;
   s.cameraMode=follow;s.cameraQuality=quality;tidalLast=now;
   if(tidalRenderer)try{
-   tidalRenderer.render({width:w,height:h,quality,exactResolution:true,scale:1,time:s.time*.045,yaw:0,pitch:tidePitch,zoom,shiftX:s.panX/h,shiftY:-s.panY/h,physical:1,stars:1,exposure:1.15,bloom:.55});
+   tidalRenderer.render({width:w,height:h,quality,exactResolution:true,scale:1,time:s.time*.045,yaw:0,pitch:tidePitch,zoom,bank:roll,cinematic:1,shiftX:s.panX/h,shiftY:-s.panY/h,physical:0,stars:1,exposure:1.36,bloom:1.06});
    const size=tideScene.width+' × '+tideScene.height;
    if($('tide-pixels').value!==size)$('tide-pixels').value=size;
   }catch{tidalRenderer=null;}
@@ -490,11 +509,25 @@ function tidalFrame(now,dt){
  if(!s.broken&&Math.hypot(s.body.x,s.body.y)>2){
   const p=s.body,r=Math.hypot(p.x,p.y),[x,y,k]=project(p.x,p.y);
   const stretch=1+1.35*Math.min(1,Math.pow(s.radius/r,3));
-  const angle=Math.atan2(p.y*Math.sin(tidePitch),p.x);
+  const angle=Math.atan2(p.y*Math.sin(tidePitch),p.x)+roll+Math.PI;
   tideCtx.save();tideCtx.translate(x,y);tideCtx.rotate(angle);
-  const size=Math.max(4,k*planetSize);tideCtx.scale(stretch,1/Math.sqrt(stretch));
+  const size=Math.max(6,k*planetSize*3.4);tideCtx.scale(stretch,1/Math.sqrt(stretch));
   gasTexture??=planetTexture();
   tideCtx.drawImage(gasTexture,-size,-size,size*2,size*2);
+  const strain=Math.max(0,Math.min(1,(s.radius/r-.60)/.40));
+  if(strain){
+   tideCtx.save();tideCtx.beginPath();tideCtx.arc(0,0,size*.97,0,7);tideCtx.clip();
+   tideCtx.shadowColor='#ff6a25';tideCtx.shadowBlur=8*strain;
+   for(let j=0;j<5;j++){
+    tideCtx.beginPath();
+    for(let i=0;i<9;i++){
+     const x=size*(-1+i*.23),y=size*((j-2)*.26+Math.sin(i*2.31+j*3.7)*.12+Math.sin(i*.53+j)*.09);
+     if(i)tideCtx.lineTo(x,y);else tideCtx.moveTo(x,y);
+    }
+    tideCtx.strokeStyle='rgba(255,133,65,'+(strain*.86)+')';tideCtx.lineWidth=Math.max(.65,size*.026);tideCtx.stroke();
+   }
+   tideCtx.restore();
+  }
   tideCtx.restore();
  }
  if(s.flash){
@@ -510,7 +543,7 @@ function tidalFrame(now,dt){
   }
  }
  let captured=0,outbound=0;
- for(const p of s.particles){
+ for(const [index,p] of s.particles.entries()){
   if(p.state==='captured'){captured++;continue;}
   if(p.state==='outbound'){outbound++;continue;}
   const [x,y,k]=project(p.x,p.y),size=Math.max(.7,k*.12);
@@ -518,6 +551,21 @@ function tidalFrame(now,dt){
   tideCtx.strokeStyle=p.c<.55?'#ffe9b36e':'#ff794b57';
   tideCtx.lineWidth=size;
   tideCtx.beginPath();tideCtx.moveTo(tailX,tailY);tideCtx.lineTo(x,y);tideCtx.stroke();
+  if(index%23===0){
+   const age=s.time-s.flash.time, size=k*(.22+(index%7)*.075);
+   tideCtx.save();tideCtx.translate(x,y);tideCtx.rotate(index*.9+age*(.04+(index%5)*.025));
+   tideCtx.beginPath();
+   for(let j=0;j<7;j++){
+    const t=j*2*Math.PI/7, r=size*(.66+.30*Math.sin(index+j*17.7));
+    if(j)tideCtx.lineTo(Math.cos(t)*r,Math.sin(t)*r*.72);else tideCtx.moveTo(Math.cos(t)*r,Math.sin(t)*r*.72);
+   }
+   tideCtx.closePath();
+   const shard=tideCtx.createLinearGradient(-size,-size,size,size);
+   shard.addColorStop(0,'#bdd8ed');shard.addColorStop(.30,'#416986');shard.addColorStop(.55,'#171e29');shard.addColorStop(1,'#492418');
+   tideCtx.fillStyle=shard;tideCtx.fill();
+   tideCtx.strokeStyle='rgba(255,120,53,'+(.75*Math.exp(-age*.024))+')';tideCtx.lineWidth=Math.max(.6,size*.11);tideCtx.stroke();
+   tideCtx.restore();
+  }
  }
  const status=s.broken?(s.done?'Encounter complete':'Debris stream'):(s.done?(s.closest<=2?'Planet captured intact in this model':'Planet survived the flyby'):'Planet approaching');
  const summary=status+' · Closest approach '+(Number.isFinite(s.closest)?s.closest.toFixed(1):'—')+' M'+(s.broken?' · '+captured+' captured · '+outbound+' outbound beyond 44 M':'');
