@@ -20,11 +20,11 @@
 <div><div class="divider"></div><h2>Playback & view</h2><label class="control"><span class="line">Playback speed <output id="speedout">1×</output></span><input id="speed" type="range" min="0.2" max="3" step="0.1" value="1" aria-label="Playback speed"></label><div class="row"><button id="pause">Pause</button><button id="replay">Replay</button><button id="clear">Clear</button></div>
 <div class="checks"><label><input id="gravity" type="checkbox" checked>Ray gravity enabled</label><label><input id="photon" type="checkbox" checked>Photon sphere guide</label><label><input id="disk" type="checkbox" checked>Disk reference rings</label><label><input id="grid" type="checkbox" checked>Coordinate grid</label><label><input id="ghost" type="checkbox">Show complete paths</label></div><p class="caption">Launch rays directly in either view. In Space view, colored paths are educational overlays, drawn on top of the disk. They are not visible photon trails in vacuum. Up to 15 rays stay visible.</p></div></aside></div>
 <section id="flight" hidden>
-<div class="flight-stage" id="flight-stage"><canvas id="windshield" aria-label="Spacecraft windshield"></canvas><div class="flight-frame"></div><div id="flight-end" hidden><strong>Event horizon crossed</strong><p>Restart to return to the approach and fly again.</p><button id="flight-restart">Restart mission</button></div><div class="flight-hud"><output id="flight-radius">Radius —</output><output id="flight-speed">Speed —</output><output id="flight-radial">Closing —</output><output id="flight-fuel">Fuel —</output></div></div>
-<div class="flight-controls flight-settings"><label>Windshield resolution <select id="flight-quality"><option value="480">Low · 480 px</option><option value="960" selected>High · 960 px</option><option value="1440">Ultra · 1440 px</option><option value="1920">Max · 1920 px</option></select></label><output id="flight-pixels" aria-label="Actual render resolution"></output><button id="flight-center">Center view</button><button id="flight-reset">Reset mission</button></div><p id="flight-message" role="status">Choose a mission to begin.</p>
+<div class="flight-stage" id="flight-stage"><canvas id="windshield" aria-label="Spacecraft windshield"></canvas><div class="flight-frame"></div><div id="flight-end" hidden><strong>Event horizon crossed</strong><p>Restart to return to the approach and fly again.</p><button id="flight-restart">Restart mission</button></div><div class="flight-hud"><output id="flight-radius">Radius —</output><output id="flight-speed">Speed —</output><output id="flight-radial">Closing —</output><output id="flight-fuel">Fuel —</output><output id="flight-shadow">Shadow —</output><output id="flight-load">Engine load —</output><output id="flight-tides">Relative tides —</output></div></div>
+<div class="flight-controls flight-settings"><label>Paused image resolution <select id="flight-quality"><option value="480">Low · 480 px</option><option value="960" selected>High · 960 px</option><option value="1440">Ultra · 1440 px</option><option value="1920">Max · 1920 px</option></select></label><output id="flight-pixels" aria-label="Actual render resolution"></output><button id="flight-center">Center view</button><button id="flight-reset">Reset mission</button></div><p id="flight-message" role="status">Choose a mission to begin.</p>
 <div class="flight-controls"><button id="flyby">Flyby</button><button id="descent">Direct descent</button><button id="flight-pause">Pause</button><button id="brake" aria-pressed="false">Retro burn off</button><button id="flight-ray">Test light pulse</button><label>Throttle <input id="throttle" type="range" step="any" min="0" max="100" value="0"></label></div>
 <div class="flight-controls" aria-label="Hold to steer"><button data-flight-key="ArrowLeft">Yaw left</button><button data-flight-key="ArrowRight">Yaw right</button><button data-flight-key="ArrowUp">Pitch up</button><button data-flight-key="ArrowDown">Pitch down</button><button data-flight-key="a">Strafe left</button><button data-flight-key="d">Strafe right</button></div>
-<p class="flight-note"><strong>Start here:</strong> Choose Flyby or Direct descent. Drag the windshield or tap the yaw and pitch buttons to aim. Hold those buttons to keep turning. Tap strafe for a short thrust or hold to keep thrusting. Drag Throttle right to accelerate in the direction you are looking. Pause freezes the ship, and you can still look around. W/S changes throttle, A/D strafes, R/F thrusts vertically, Q/E rolls. Test light pulse estimates escape using your current aim. The windshield traces exterior light from a static viewpoint at your position. Ship handling uses simplified game physics and the mission ends shortly after crossing.</p>
+<p class="flight-note"><strong>Start here:</strong> Choose Flyby or Direct descent. Drag the windshield or tap the yaw and pitch buttons to aim. Hold those buttons to keep turning. Tap strafe for a short thrust or hold to keep thrusting. Drag Throttle right to accelerate in the direction you are looking. Pause freezes the ship, and you can still look around. W/S changes throttle, A/D strafes, R/F thrusts vertically, Q/E rolls. Test light pulse estimates escape using your current aim. During flight the windshield automatically lowers detail to keep movement responsive. Pause for the selected resolution. In free fall, engine load drops to zero even as the ship falls faster. The tide indicator shows the relative increase in stretching since launch. The windshield traces exterior light from a static viewpoint at your position. Ship handling uses simplified game physics and the mission ends shortly after crossing.</p>
 </section><div class="legend"><span style="--c:#80e7ff">Light paths</span><span style="--c:#ffa366">Photon sphere guide</span><span style="--c:#52647b">Horizon boundary</span></div>
 <details><summary>How the space view and ray lab work</summary><p><strong>Ray overlays:</strong> experiments share the same camera orientation and perspective as Space view. Trails are coordinate diagrams composited over the optical image; they are not themselves ray-traced or obscured by the disk. The ray-gravity switch changes the experiment only. This makes the full path readable without pretending that a photon can be seen from the side.</p><p><strong>Space view:</strong> each screen pixel traces a Schwarzschild null geodesic backward from a static observer at r = 45. A fourth-order integrator finds disk intersections or the distant starfield. Disk emission occupies r = 6–19. The dark camera shadow is larger than the event horizon itself. Camera motion rotates the viewpoint; we do not simulate a moving observer’s relativistic aberration.</p><p><strong>Brightness:</strong> relativistic mode applies gravitational and orbital frequency shifts with bolometric g⁴ intensity scaling. Cinematic mode deliberately softens that asymmetry. Warm colors, procedural disk turbulence, bloom, and the starfield are artistic approximations. The disk is infinitesimally thin and opaque. This is not a spinning Kerr black hole, a gas dynamics simulation, or the film’s DNGR renderer. The scene uses a real-time finite-step numerical approximation and can show aliasing close to the photon ring.</p><div class="math">d²u/dφ² = −u + 3u² &nbsp; · &nbsp; u = 1/r &nbsp; · &nbsp; G = M = c = 1</div><p>We integrate Schwarzschild null geodesics using fourth-order Runge–Kutta. Rays begin mathematically at infinity and become visible inside r = 28. A ray is captured when it reaches r = 2. The exact ideal capture threshold is b = 3√3 ≈ 5.196152. Near this value a ray can wind around the hole before escaping or being captured. Numerical results extremely close to the threshold have finite precision.</p><p>The 3D scene uses x = −r cos φ and a rotatable orbital plane. Each ray stays in a plane through the center because the black hole is spherical and non-spinning. Rotating the camera changes your view, not the physics. The orange sphere is a guide at r = 3, not a physical surface. Disk rings are transparent reference geometry, not simulated gas or lensed emission.</p><p>The moving dot reveals a path at constant coordinate drawing speed. It does not show physical time, local speed, time dilation, or an observer watching a photon fall. We stop at the horizon and do not model the interior. Gravity-off mode is a flat-space comparison with no physical event horizon. You cannot see individual light rays from the side in vacuum; these trails are educational markers.</p><p>Drag or use the rotate buttons; use +/− or scroll to zoom. For a simple experiment choose Capture, then Near orbit, then Gentle bend. Turn off gravity and launch again to compare with a straight line.</p><a href="https://relativite.obspm.fr/blackholes/bholes.pdf" target="_blank" rel="noopener">Reference: Geometry and physics of black holes</a></details>
 <script>
@@ -210,14 +210,14 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000||0);last=now;if(cockpitA
  ctx.fillStyle='#9aabbf';ctx.font='11px system-ui';if(view==='lab')ctx.fillText($('gravity').checked?'Horizon':'Reference sphere (gravity off)',center[0]-radius,center[1]+radius+17);
  requestAnimationFrame(frame);
 }
-let cockpitActive=false, ship, windshield, flightLast=0, flightPaused=false, lastPreset=false, flightDirty=true, flightClock=0;
+let cockpitActive=false, ship, windshield, flightLast=0, flightPaused=false, lastPreset=false, flightDirty=true, flightClock=0, motionWidth=480, frameAverage=16, lastSample=0;
 const keys=new Set(), throttle=$('throttle'), stage=$('flight-stage');
 const message=text=>$('flight-message').textContent=text;
 const flightKeys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','d','w','s','q','e','r','f'];
 function mission(flyby){
  lastPreset=flyby;flightDirty=true;flightClock=0;keys.clear();$('flight-end').hidden=true;
  $('brake').setAttribute('aria-pressed','false');$('brake').textContent='Retro burn off';
- ship={x:flyby?14:0,y:42,z:4,vx:0,vy:flyby?-10:-7,vz:-.35,heading:0,pitch:0,roll:0,fuel:100,inside:0,retro:false,done:false};
+ ship={x:flyby?14:0,y:42,z:4,vx:0,vy:flyby?-10:-3.5,vz:flyby?-.35:-3.5*4/42,heading:0,pitch:0,roll:0,fuel:100,engine:0,appliedThrottle:0,inside:0,retro:false,done:false};
  throttle.value=0;flightPaused=false;$('flight-pause').textContent='Pause';
  message(flyby?'Flyby started. Coast past the hole or change course with thrust.':'Descent started. Use retro burn while you still have room to turn around.');
 }
@@ -280,22 +280,27 @@ function flightFrame(now,dt){
   const roll=axis('e','q')*dt;s.roll+=roll;if(roll)flightDirty=true;
  }
  if(!flightPaused&&!s.done){
-  flightClock+=dt;
+  const flightStep=dt*(lastPreset?.45:.23);
+  flightClock+=flightStep;
   const change=axis('w','s');if(change)throttle.value=Math.max(0,Math.min(100,Number(throttle.value)+change*55*dt));
   const r=Math.hypot(s.x,s.y,s.z), speed=Math.hypot(s.vx,s.vy,s.vz)||1;
   if(r>2&&!s.inside){
-   const az=Math.atan2(s.x,s.y),el=Math.asin(s.z/r),forward=Number(throttle.value)/100;
+   const az=Math.atan2(s.x,s.y),el=Math.asin(s.z/r),targetThrottle=Number(throttle.value)/100;
+   s.appliedThrottle+=(targetThrottle-s.appliedThrottle)*(1-Math.exp(-dt/1.6));
+   const forward=s.appliedThrottle;
    const strafe=axis('d','a'),lift=axis('r','f'),cosPitch=Math.cos(s.pitch);
-   const thrust=s.fuel>0?14:0,retro=s.retro&&speed>.2;
+   const retro=s.retro&&speed>.2;
+   const thrust=s.fuel>0?(retro?12:4.2):0;
    const horizontal=Math.cos(el)*cosPitch*Math.cos(s.heading)+Math.sin(el)*Math.sin(s.pitch);
    const lateral=cosPitch*Math.sin(s.heading)*forward+strafe*.65;
    const ax=retro?-s.vx/speed:-Math.sin(az)*horizontal*forward+Math.cos(az)*lateral;
    const ay=retro?-s.vy/speed:-Math.cos(az)*horizontal*forward-Math.sin(az)*lateral;
    const azForce=retro?-s.vz/speed:(Math.cos(el)*Math.sin(s.pitch)-Math.sin(el)*cosPitch*Math.cos(s.heading))*forward+lift*.65;
    const gravity=56/(r*r*r);
-   s.vx+=(thrust*ax-gravity*s.x)*dt;s.vy+=(thrust*ay-gravity*s.y)*dt;s.vz+=(thrust*azForce-gravity*s.z)*dt;
-   if(thrust)s.fuel=Math.max(0,s.fuel-Math.hypot(ax,ay,azForce)*dt*7);
-   s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
+   s.engine=thrust*Math.hypot(ax,ay,azForce);
+   s.vx+=(thrust*ax-gravity*s.x)*flightStep;s.vy+=(thrust*ay-gravity*s.y)*flightStep;s.vz+=(thrust*azForce-gravity*s.z)*flightStep;
+   if(thrust)s.fuel=Math.max(0,s.fuel-Math.hypot(ax,ay,azForce)*flightStep*7);
+   s.x+=s.vx*flightStep;s.y+=s.vy*flightStep;s.z+=s.vz*flightStep;
    if(Math.hypot(s.x,s.y,s.z)<=2){s.inside=.001;$('flight-end').hidden=false;message('Horizon crossed. All future paths lead inward.');}
    else if(r>55&&s.x*s.vx+s.y*s.vy+s.z*s.vz>0){s.done=true;message('Escape confirmed. You cleared the black hole.');}
   }else if((s.inside+=dt)>2){s.done=true;message('Descent complete. Select a mission to fly again.');}
@@ -305,13 +310,29 @@ function flightFrame(now,dt){
  $('flight-speed').value=`Sim speed ${speed.toFixed(1)}`;
  $('flight-radial').value=`Closing ${(-(s.x*s.vx+s.y*s.vy+s.z*s.vz)/Math.max(r,.01)).toFixed(1)}`;
  $('flight-fuel').value=`Fuel ${Math.ceil(s.fuel)}%`;
+ const angle=Math.asin(Math.min(1,Math.sqrt(27)*Math.sqrt(Math.max(0,1-2/r))/r));
+ const diameter=(r>=3?angle:Math.PI-angle)*360/Math.PI;
+ $('flight-shadow').value=s.inside?'Shadow —':`Shadow ${diameter.toFixed(1)}°`;
+ $('flight-load').value=`Engine load ${s.engine.toFixed(1)} sim units`;
+ $('flight-tides').value=s.inside?'Relative tides —':`Relative tides ${Math.pow(Math.hypot(lastPreset?14:0,42,4)/r,3).toFixed(1)}×`;
  $('windshield').style.visibility=s.inside?'hidden':'visible';
- const quality=Number($('flight-quality').value);
- const interval=quality<=480?80:quality<=960?110:quality<=1440?155:220;
- if(windshield&&!s.inside&&(flightDirty||!flightPaused||stage.clientWidth!==s.renderWidth)&&now-flightLast>interval&&stage.clientWidth>0){
+ const still=flightPaused||s.done;
+ const requested=Number($('flight-quality').value);
+ if(!still&&dt>0){
+  frameAverage+=.08*(dt*1000-frameAverage);
+  if(now-lastSample>650){
+   lastSample=now;
+   if(frameAverage>24)motionWidth=Math.max(240,motionWidth-80);
+   else if(frameAverage<18)motionWidth=Math.min(640,motionWidth+40);
+  }
+ }
+ const quality=still?requested:Math.min(requested,motionWidth);
+ const changed=s.renderQuality!==quality||stage.clientWidth!==s.renderWidth||stage.clientHeight!==s.renderHeight;
+ if(windshield&&!s.inside&&(flightDirty||!still||changed)&&now-flightLast>(still?70:24)&&stage.clientWidth>0){
+  s.renderQuality=quality;s.renderHeight=stage.clientHeight;
   flightDirty=false;s.renderWidth=stage.clientWidth;
   flightLast=now;
-  try{windshield.render({width:stage.clientWidth,height:stage.clientHeight,quality,scale:1,exactResolution:true,time:flightClock,yaw:Math.atan2(s.x,s.y),pitch:Math.asin(s.z/r),zoom:.62,physical:0,stars:1,exposure:1.05,bloom:.5,cameraR:r,lookYaw:s.heading,lookPitch:s.pitch,bank:s.roll});const output=$('windshield');$('flight-pixels').value=`${output.width} × ${output.height}`;}
+  try{windshield.render({width:stage.clientWidth,height:stage.clientHeight,quality,scale:1,exactResolution:true,time:flightClock,yaw:Math.atan2(s.x,s.y),pitch:Math.asin(s.z/r),zoom:.62,physical:0,stars:1,exposure:1.05,bloom:.5,cameraR:r,lookYaw:s.heading,lookPitch:s.pitch,bank:s.roll});const output=$('windshield');$('flight-pixels').value=`${output.width} × ${output.height}${still?'':' · adaptive flight'}`;}
   catch{windshield=null;message('Windshield rendering unavailable. Flight instruments remain active.');}
  }
 }
