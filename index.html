@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Photon Lab — Black Hole Observatory</title>
+<style>
+.layout{align-items:start}.viewport{align-self:start;position:sticky;top:0;height:fit-content}#space{height:100%!important}.viewport:fullscreen{height:100vh!important}.viewport:fullscreen #scene{height:100vh!important}@media(max-width:900px){.viewport{position:relative;top:auto}}
+
+#space{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#scene{position:relative;z-index:1}.overlay,.camera{z-index:2}.viewport{overflow:hidden}.viewbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid #24303d;background:#090f18}.viewbar button[aria-pressed=true]{background:#b9dbe6;color:#09202a;border-color:#b9dbe6}.viewbar .caption{margin-left:auto}select{max-width:100%}#space-controls{border-bottom:1px solid #273548;padding-bottom:15px;margin-bottom:20px}#space-controls label{font-size:12px;display:block;margin:12px 0}#space-controls select{width:100%;margin-top:6px}.camera button{background:#0f1824d9;backdrop-filter:blur(8px)}.overlay{padding:10px;border-radius:5px;background:#03070b55;max-width:75%}.overlay .caption{font-size:11px}.hidden{display:none!important}.wide{width:100%}.viewport:fullscreen{width:100vw;height:100vh;background:#000}.viewport:fullscreen #scene{height:100vh}.viewport:fullscreen #space{height:100%}button:disabled{opacity:.4;cursor:default}
+
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#070b12;color:#e4edf5}*{box-sizing:border-box}body{margin:0}header{padding:22px 28px;border-bottom:1px solid #24303d;display:flex;justify-content:space-between;align-items:center;gap:16px}.tag{font-size:11px;letter-spacing:.2em;color:#77c8e0}h1{font-size:23px;margin:5px 0;font-weight:550}header p{font-size:13px;color:#94a7ba;margin:0}.layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;max-width:1700px;margin:auto}.viewport{position:relative;min-width:0;background:radial-gradient(ellipse at center,#111c2c,#050810 75%)}canvas{display:block;width:100%;height:620px;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.overlay{position:absolute;top:18px;left:20px;pointer-events:none;color:#9fb4c8;font-size:12px;line-height:1.8}.overlay strong{color:#e9f4ff;font-size:14px}.camera{position:absolute;bottom:18px;left:18px;right:18px;display:flex;gap:6px;flex-wrap:wrap}button,select,input{font:inherit}button,select{padding:9px 12px;background:#172333;color:#e6edf6;border:1px solid #35465c;border-radius:7px;cursor:pointer;min-height:38px}button:hover{background:#263b52}button.primary{background:#9ce6fa;border-color:#9ce6fa;color:#0b2432;font-weight:600}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #9ce6fa;outline-offset:3px}aside{padding:20px;background:#0e1520;border-left:1px solid #24303d}label.control{display:block;margin:18px 0;font-size:13px}label.control .line{display:flex;justify-content:space-between;margin-bottom:10px;gap:6px}output{font-variant-numeric:tabular-nums;color:#9ce6fa}input[type=range]{width:100%;accent-color:#9ce6fa}input[type=number]{width:96px;background:#070d16;color:#9ce6fa;border:1px solid #35465c;padding:5px;border-radius:4px}.row{display:flex;gap:7px;flex-wrap:wrap}.row>*{flex:1}.checks{display:grid;gap:13px;font-size:13px;margin:18px 0}.checks label{display:flex;gap:9px;align-items:center}input[type=checkbox]{accent-color:#9ce6fa}.divider{border-top:1px solid #273548;margin:19px 0}.caption{font-size:12px;color:#9aabbd;line-height:1.6}.status{font-size:13px;line-height:1.7;margin:15px 0;color:#d2e8ee;min-height:62px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#9aafc5;font-weight:500;margin:0 0 12px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;padding:16px 24px;border-top:1px solid #24303d}.legend span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}details{padding:18px 28px;border-top:1px solid #24303d;max-width:1700px;margin:auto;color:#b3c1ce;font-size:13px;line-height:1.7}summary{cursor:pointer;color:#dbe6f2}.math{font:19px Georgia;color:#f0e0bd;margin:15px 0}a{color:#9ce6fa}.hint{font-size:11px;color:#7f94a8;margin-top:8px}@media(max-width:900px){.layout{grid-template-columns:1fr}canvas{height:480px}aside{border-left:0;border-top:1px solid #24303d;display:grid;grid-template-columns:1fr 1fr;gap:18px}aside .divider{display:none}header{padding:16px}header p{max-width:220px}}@media(max-width:500px){aside{display:block}canvas{height:410px}.camera button{padding:7px;font-size:12px}header{display:block}header p{max-width:none;margin-top:8px}.overlay{left:12px;top:12px}}
+</style></head><body>
+<header><div><div class="tag">BLACK HOLE OBSERVATORY</div><h1>Photon Lab</h1></div><p>Curved light. Orbiting matter. A window into spacetime.</p></header>
+<div class="viewbar"><button id="space-mode" aria-pressed="true">Space view</button><button id="lab-mode" aria-pressed="false">Light-ray lab</button><span class="caption" id="viewhint">Lensed space + ray experiments · drag to orbit</span></div><div class="layout"><section class="viewport"><canvas id="space" aria-label="Gravitationally lensed accretion disk and background stars"></canvas><canvas id="scene" aria-label="Rotatable 3D coordinate model of light paths around a Schwarzschild black hole">Your browser needs Canvas support.</canvas><div class="overlay"><strong id="viewtitle">Beyond the event horizon</strong><br><span id="viewdesc">Non-spinning black hole · lensed accretion disk</span><br><span id="perf">Preparing curved light paths…</span></div><div class="camera"><button id="orbit">Hero view</button><button id="top">Top view</button><button id="side">Side view</button><button id="left" aria-label="Rotate camera left">↶ Rotate</button><button id="right" aria-label="Rotate camera right">Rotate ↷</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="full">Fullscreen</button></div></section>
+<aside><div><div id="space-controls"><h2>Observatory</h2><label>Rendering quality<select id="quality"><option value="480">Lightweight · 480px</option><option value="720" selected>Balanced · 720px</option><option value="1100">Detailed · 1100px</option></select></label><label>Disk appearance<select id="appearance"><option value="0" selected>Cinematic · balanced brightness</option><option value="1">Relativistic · Doppler asymmetry</option></select></label><label class="control"><span class="line">Exposure <output id="expout">1.4</output></span><input id="exposure" type="range" min="0.4" max="2.5" step="0.1" value="1.4" aria-label="Exposure"></label><div class="checks"><label><input id="auto" type="checkbox">Slow camera orbit</label><label><input id="sky" type="checkbox" checked>Background stars</label><label><input id="glow" type="checkbox" checked>Camera bloom</label></div><button class="wide" id="snap">Save image</button><p class="caption">The upper arc is the far side of the disk, bent into view. Drag vertically to see the disk from above.</p></div><h2>Launch controls</h2><label class="control"><span class="line">Aim / impact parameter b <input id="bnum" type="number" min="0" max="16" step="0.001" value="5.205" aria-label="Impact parameter in GM/c squared"></span><input id="b" type="range" min="0" max="16" step="0.001" value="5.205" aria-label="Impact parameter"><span class="hint">Distance from the incoming asymptote to the center, in GM/c².</span></label>
+<label class="control"><span class="line">Ray plane tilt <output id="tiltout">0°</output></span><input id="tilt" type="range" min="-90" max="90" value="0" aria-label="Ray plane tilt"></label>
+<div class="row"><button class="primary" id="launch">Launch ray</button><button id="bundle">5-ray fan</button></div><div class="status" id="status" role="status" aria-live="polite">Ready. Launch a ray to reveal its path.</div>
+<h2>Experiments</h2><div class="row"><button data-b="12">Gentle bend</button><button data-b="5.205">Near orbit</button><button data-b="4">Capture</button></div><p class="caption">Near orbit passes just outside the capture threshold, b ≈ 5.196. The fan launches rays in different planes around the incoming axis.</p></div>
+<div><div class="divider"></div><h2>Playback & view</h2><label class="control"><span class="line">Playback speed <output id="speedout">1×</output></span><input id="speed" type="range" min="0.2" max="3" step="0.1" value="1" aria-label="Playback speed"></label><div class="row"><button id="pause">Pause</button><button id="replay">Replay</button><button id="clear">Clear</button></div>
+<div class="checks"><label><input id="gravity" type="checkbox" checked>Ray gravity enabled</label><label><input id="photon" type="checkbox" checked>Photon sphere guide</label><label><input id="disk" type="checkbox" checked>Disk reference rings</label><label><input id="grid" type="checkbox" checked>Coordinate grid</label><label><input id="ghost" type="checkbox">Show complete paths</label></div><p class="caption">Launch rays directly in either view. In Space view, colored paths are educational overlays, drawn on top of the disk. They are not visible photon trails in vacuum. Up to 15 rays stay visible.</p></div></aside></div>
+<div class="legend"><span style="--c:#80e7ff">Light paths</span><span style="--c:#ffa366">Photon sphere guide</span><span style="--c:#52647b">Horizon boundary</span></div>
+<details><summary>How the space view and ray lab work</summary><p><strong>Ray overlays:</strong> experiments share the same camera orientation and perspective as Space view. Trails are coordinate diagrams composited over the optical image; they are not themselves ray-traced or obscured by the disk. The ray-gravity switch changes the experiment only. This makes the full path readable without pretending that a photon can be seen from the side.</p><p><strong>Space view:</strong> each screen pixel traces a Schwarzschild null geodesic backward from a static observer at r = 45. A fourth-order integrator finds disk intersections or the distant starfield. Disk emission occupies r = 6–19. The dark camera shadow is larger than the event horizon itself. Camera motion rotates the viewpoint; we do not simulate a moving observer’s relativistic aberration.</p><p><strong>Brightness:</strong> relativistic mode applies gravitational and orbital frequency shifts with bolometric g⁴ intensity scaling. Cinematic mode deliberately softens that asymmetry. Warm colors, procedural disk turbulence, bloom, and the starfield are artistic approximations. The disk is infinitesimally thin and opaque. This is not a spinning Kerr black hole, a gas dynamics simulation, or the film’s DNGR renderer. The scene uses a real-time finite-step numerical approximation and can show aliasing close to the photon ring.</p><div class="math">d²u/dφ² = −u + 3u² &nbsp; · &nbsp; u = 1/r &nbsp; · &nbsp; G = M = c = 1</div><p>We integrate Schwarzschild null geodesics using fourth-order Runge–Kutta. Rays begin mathematically at infinity and become visible inside r = 28. A ray is captured when it reaches r = 2. The exact ideal capture threshold is b = 3√3 ≈ 5.196152. Near this value a ray can wind around the hole before escaping or being captured. Numerical results extremely close to the threshold have finite precision.</p><p>The 3D scene uses x = −r cos φ and a rotatable orbital plane. Each ray stays in a plane through the center because the black hole is spherical and non-spinning. Rotating the camera changes your view, not the physics. The orange sphere is a guide at r = 3, not a physical surface. Disk rings are transparent reference geometry, not simulated gas or lensed emission.</p><p>The moving dot reveals a path at constant coordinate drawing speed. It does not show physical time, local speed, time dilation, or an observer watching a photon fall. We stop at the horizon and do not model the interior. Gravity-off mode is a flat-space comparison with no physical event horizon. You cannot see individual light rays from the side in vacuum; these trails are educational markers.</p><p>Drag or use the rotate buttons; use +/− or scroll to zoom. For a simple experiment choose Capture, then Near orbit, then Gentle bend. Turn off gravity and launch again to compare with a straight line.</p><a href="https://relativite.obspm.fr/blackholes/bholes.pdf" target="_blank" rel="noopener">Reference: Geometry and physics of black holes</a></details>
+<script>
+/* Schwarzschild spatial null geodesics in units G=M=c=1.
+ * b is the conserved impact parameter at infinity, not source height.
+ * RK4 solves u''=-u+3u² from u=0,u'=1/b.
+ * Rendered Cartesian positions are a coordinate illustration, not optical imagery.
+ */
+function photonPath(b, tilt=0, gravity=true, step=.002) {
+ const points=[];let distance=0,minR=Infinity,error=0,exitPhi=null;
+ const cs=Math.cos(tilt),sn=Math.sin(tilt);
+ function add(x,y){let p=[x,y*cs,y*sn];if(points.length){let q=points[points.length-1];distance+=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);}p.push(distance);points.push(p);}
+ if(!gravity){for(let x=-27;x<=27;x+=.12)add(x,b);return {points,distance,outcome:'Straight',minR:b,error:0,deflection:0,b};}
+ if(b<.001){for(let x=-28;x<-2;x+=.1)add(x,0);add(-2,0);return {points,distance,outcome:'Captured',minR:2,error:0,deflection:null,b};}
+ let u=0,v=1/b,phi=0,outcome='Integration limit';
+ for(let i=0;i<25000;i++){
+  let oldU=u,oldPhi=phi,a=-u+3*u*u;
+  let u2=u+step*v/2,v2=v+step*a/2,a2=-u2+3*u2*u2;
+  let u3=u+step*v2/2,v3=v+step*a2/2,a3=-u3+3*u3*u3;
+  let u4=u+step*v3,v4=v+step*a3,a4=-u4+3*u4*u4;
+  u+=step*(v+2*v2+2*v3+v4)/6;v+=step*(a+2*a2+2*a3+a4)/6;phi+=step;
+  error=Math.max(error,Math.abs(v*v+u*u-2*u*u*u-1/(b*b)));
+  if(u>=.5){let t=(.5-oldU)/(u-oldU),p=oldPhi+step*t;add(-2*Math.cos(p),2*Math.sin(p));minR=2;outcome='Captured';break;}
+  if(u<=0){exitPhi=oldPhi+step*oldU/(oldU-u);outcome='Escaped';break;}
+  let r=1/u;minR=Math.min(minR,r);if(r<=28)add(-r*Math.cos(phi),r*Math.sin(phi));
+ }
+ return {points,distance,outcome,minR,error,deflection:exitPhi===null?null:(exitPhi-Math.PI)*180/Math.PI,b};
+}
+if(typeof module!=='undefined')module.exports={photonPath};
+
+/* GPU Schwarzschild ray tracing. The camera is a static local orthonormal
+   observer at r=45M. Each pixel solves u''=-u+3u², then samples the disk
+   or celestial sphere. G=M=c=1. No Kerr spin or fluid dynamics. */
+class SpaceRenderer {
+ constructor(canvas){
+  this.canvas=canvas;this.gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power',preserveDrawingBuffer:true});
+  if(!this.gl)throw Error('WebGL is unavailable');
+  const gl=this.gl;
+  const vertex='attribute vec2 position;void main(){gl_Position=vec4(position,0.,1.);}';
+  const fragment=`precision highp float;
+uniform vec2 resolution;
+uniform float time,yaw,pitch,zoom,physical,stars,exposure;
+const float PI=3.14159265359;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,n=0.;for(int i=0;i<4;i++){n+=a*noise(p);p=p*2.03+vec2(17.2,9.1);a*=.5;}return n;}
+vec3 sky(vec3 d){
+ if(stars<.5)return vec3(0.);
+ vec2 uv=vec2(atan(d.y,d.x)/6.283185+.5,asin(clamp(d.z,-1.,1.))/PI+.5);
+ float band=exp(-pow((d.z+.28*d.x-.12)*6.,2.));
+ float dust=fbm(uv*vec2(35.,20.));
+ vec3 col=vec3(.0015,.002,.0035)+vec3(.008,.011,.019)*band*pow(dust,2.);
+ vec2 grid=uv*vec2(320.,160.),cell=floor(grid),f=fract(grid);
+ float seed=hash(cell),sz=mix(.04,.12,pow(hash(cell+91.),5.));
+ vec2 center=.18+.64*vec2(hash(cell+2.),hash(cell+8.));
+ float point=exp(-dot(f-center,f-center)/(sz*sz));
+ float visible=step(.965,seed);
+ vec3 tint=mix(vec3(.64,.78,1.),vec3(1.,.86,.65),hash(cell+7.));
+ col+=tint*point*visible*(.8+3.*pow(hash(cell+12.),9.));
+ return col;
+}
+vec3 disk(vec3 p,float lambda){
+ float r=length(p.xy),a=atan(p.y,p.x);
+ float omega=pow(r,-1.5),phase=a-time*omega*6.;
+ // Differentially rotating procedural emission, not a fluid simulation.
+ vec2 flow=vec2(cos(phase),sin(phase))*r*2.6;
+ float turb=fbm(flow+vec2(fbm(flow*.6)*2.,0.));
+ float fine=noise(vec2(r*19.+turb*2.,sin(phase*12.)*3.));
+ float strands=.50+.08*sin(r*14.+turb*8.+phase*2.)+.16*fine+.35*turb;
+ float edge=smoothstep(6.,6.5,r)*(1.-smoothstep(16.,19.,r));
+ float g=sqrt(max(.01,1.-3./r))/(1.-omega*lambda)/sqrt(1.-2./45.);
+ float transfer=mix(.9+.1*g,pow(g,4.),physical);
+ float heat=clamp(pow(7./r,.7)*mix(1.,g,physical),0.,1.);
+ vec3 color=mix(vec3(1.,.25,.035),vec3(1.,.84,.56),heat);
+ float light=5.*pow(6./r,2.5)*edge*strands*(.45+1.25*turb)*transfer;
+ return color*light;
+}
+void main(){
+ vec2 uv=(gl_FragCoord.xy-.5*resolution)/resolution.y;
+ vec3 n=vec3(sin(yaw)*cos(pitch),cos(yaw)*cos(pitch),sin(pitch));
+ vec3 right=vec3(cos(yaw),-sin(yaw),0.);
+ vec3 up=vec3(-sin(yaw)*sin(pitch),-cos(yaw)*sin(pitch),cos(pitch));
+ vec3 d=normalize(-n+2.*.38/zoom*(uv.x*right+uv.y*up));
+ float radial=dot(d,n),tangential=sqrt(max(0.,1.-radial*radial));
+ if(tangential<.00001){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+ vec3 tangent=normalize(d-radial*n);
+ float L=45.*tangential,E=sqrt(1.-2./45.);
+ float lambda=-(45.*cross(n,d).z)/E;
+ float u=1./45.,v=-E*radial/L,phi=0.;
+ vec3 oldp=45.*n,col=vec3(0.);bool ended=false;
+ for(int i=0;i<300;i++){
+  float prevu=u,h=.035,a=-u+3.*u*u;
+  float u2=u+h*v*.5,v2=v+h*a*.5,a2=-u2+3.*u2*u2;
+  float u3=u+h*v2*.5,v3=v+h*a2*.5,a3=-u3+3.*u3*u3;
+  float u4=u+h*v3,v4=v+h*a3,a4=-u4+3.*u4*u4;
+  float nextu=u+h*(v+2.*v2+2.*v3+v4)/6.;
+  v+=h*(a+2.*a2+2.*a3+a4)/6.;u=nextu;phi+=h;
+  if(u>=.5){ended=true;break;}
+  vec3 dir=cos(phi)*n+sin(phi)*tangent;
+  if(u<=.0005){float infinityPhi=phi-h+h*prevu/(prevu-u);col=sky(cos(infinityPhi)*n+sin(infinityPhi)*tangent);ended=true;break;}
+  vec3 p=dir/u;
+  if(oldp.z*p.z<0.){
+   float t=oldp.z/(oldp.z-p.z);vec3 hit=mix(oldp,p,t);float r=length(hit.xy);
+   if(r>=6.&&r<=19.){col=disk(hit,lambda);ended=true;break;}
+  }
+  oldp=p;
+ }
+ // Mild display exposure and warm rolloff. Optical bloom is a separate pass.
+ gl_FragColor=vec4(pow(1.-exp(-max(col,vec3(0.))*exposure),vec3(.454545)),1.);
+}`;
+  const post=`precision mediump float;uniform sampler2D image;uniform vec2 resolution;uniform float bloom;varying vec2 uv;void main(){vec3 c=texture2D(image,uv).rgb,g=vec3(0.);for(int i=0;i<12;i++){float a=float(i)*6.283185/12.;vec2 d=vec2(cos(a),sin(a));vec3 s=texture2D(image,uv+d*5./resolution).rgb;vec3 t=texture2D(image,uv+d*13./resolution).rgb;g+=max(s-.48,0.)*.65+max(t-.48,0.)*.35;}c+=g/12.*bloom;gl_FragColor=vec4(c,1.);}`;
+  const pv='attribute vec2 position;varying vec2 uv;void main(){uv=position*.5+.5;gl_Position=vec4(position,0.,1.);}';
+  function program(v,f){let p=gl.createProgram();for(let [type,source]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s);}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;}
+  this.ray=program(vertex,fragment);this.post=program(pv,post);
+  this.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  this.texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);this.fb=gl.createFramebuffer();this.locations=new Map();
+ }
+ render(o){const gl=this.gl,c=this.canvas;let w=Math.round(Math.min(o.width,o.quality)*o.scale),h=Math.round(w*o.height/o.width);w=Math.max(160,w);h=Math.max(120,h);
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,this.texture,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Render buffer unavailable');}
+  gl.viewport(0,0,w,h);
+  const use=p=>{gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);const loc=gl.getAttribLocation(p,'position');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);};
+  const uniform=(p,n)=>gl.getUniformLocation(p,n);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);use(this.ray);gl.uniform2f(uniform(this.ray,'resolution'),w,h);
+  for(const k of ['time','yaw','pitch','zoom','physical','stars','exposure'])gl.uniform1f(uniform(this.ray,k),o[k]);gl.drawArrays(gl.TRIANGLES,0,6);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);use(this.post);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.uniform1i(uniform(this.post,'image'),0);gl.uniform2f(uniform(this.post,'resolution'),w,h);gl.uniform1f(uniform(this.post,'bloom'),o.bloom);gl.drawArrays(gl.TRIANGLES,0,6);
+ }
+}
+
+</script><script>
+const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');
+let width=900,height=620,yaw=.22,pitch=.10,zoom=1,rays=[],paused=false,last=0,serial=0,preview=null;
+let view='space',spaceTime=0,lastSpace=0,spaceRenderer=null,spaceError='',autoScale=1;
+try{spaceRenderer=new SpaceRenderer($('space'));}catch(e){spaceError=e.message;}
+function setView(v){if(v==='space'&&!spaceRenderer){$('status').textContent='Space rendering unavailable: '+spaceError;v='lab';}view=v;for(const id of ['photon','disk','grid'])$(id).disabled=v==='space';document.querySelector('.legend').style.display='flex';$('space').style.display=v==='space'?'block':'none';$('space-mode').setAttribute('aria-pressed',v==='space');$('lab-mode').setAttribute('aria-pressed',v==='lab');$('space-controls').classList.toggle('hidden',v!=='space');$('viewtitle').textContent=v==='space'?'Beyond the event horizon':'Light-ray laboratory';$('viewdesc').textContent=v==='space'?'Non-spinning black hole · lensed accretion disk':'Horizon r = 2 · photon sphere r = 3';$('viewhint').textContent=v==='space'?'Lensed space + ray experiments · drag to orbit':'Coordinate paths · drag to rotate';$('perf').textContent=v==='space'?'GPU ray tracing':'Drawing speed is not physical time';$('orbit').textContent=v==='space'?'Hero view':'3D view';}
+$('space-mode').onclick=()=>{setView('space');pitch=.10;zoom=1;};$('lab-mode').onclick=()=>{setView('lab');pitch=.64;zoom=1;};
+$('exposure').oninput=()=>$('expout').value=Number($('exposure').value).toFixed(1);
+$('quality').onchange=()=>{autoScale=1;};
+$('snap').onclick=()=>{const a=document.createElement('a');a.download='Photon-Lab-space.png';const shot=document.createElement('canvas');shot.width=canvas.width;shot.height=canvas.height;const sc=shot.getContext('2d');sc.drawImage($('space'),0,0,shot.width,shot.height);sc.drawImage(canvas,0,0);a.href=shot.toDataURL('image/png');a.click();};
+$('full').onclick=()=>{const el=document.querySelector('.viewport');if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen().catch(()=>$('status').textContent='Fullscreen is unavailable in this preview. Open the downloaded file in your browser.');};
+$('space').addEventListener('webglcontextlost',e=>{e.preventDefault();spaceRenderer=null;spaceError='The graphics context was lost. Reload to restore Space view.';setView('lab');});
+
+const colors=['#80e7ff','#c6abff','#9bf2b5','#ffe28c','#ffa8b4'];
+function updateAim(){let b=Number($('b').value);$('bnum').value=b.toFixed(3);$('tiltout').value=$('tilt').value+'°';preview=photonPath(b,Number($('tilt').value)*Math.PI/180,$('gravity').checked);}
+$('b').oninput=updateAim;$('tilt').oninput=updateAim;$('gravity').onchange=updateAim;
+$('bnum').onchange=()=>{let n=Number($('bnum').value);$('b').value=Number.isFinite(n)?Math.max(0,Math.min(16,n)):5.205;updateAim();};
+function launch(fan=false){let b=Number($('b').value),tilt=Number($('tilt').value)*Math.PI/180,count=fan?5:1,added=[];for(let i=0;i<count;i++){let p=photonPath(b,tilt+(fan?(i-2)*Math.PI/6:0),$('gravity').checked);p.progress=0;p.color=colors[serial++%colors.length];rays.push(p);added.push(p);}rays=rays.slice(-15);paused=false;$('pause').textContent='Pause';$('status').textContent=`${fan?'5 rays launched':'Ray launched'} · b = ${b.toFixed(3)} · ${$('gravity').checked?'Gravity on':'Gravity off'}.`;
+}
+$('launch').onclick=()=>launch();$('bundle').onclick=()=>launch(true);
+document.querySelectorAll('[data-b]').forEach(btn=>btn.onclick=()=>{$('b').value=btn.dataset.b;updateAim();launch();});
+$('speed').oninput=()=>$('speedout').value=Number($('speed').value).toFixed(1)+'×';
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause';};
+$('replay').onclick=()=>{spaceTime=0;rays.forEach(r=>{r.progress=0;r.announced=false;});paused=false;$('pause').textContent='Pause';$('status').textContent=rays.length?'Replaying saved rays.':'Launch a ray first.';};
+$('clear').onclick=()=>{rays=[];$('status').textContent='Cleared. Aim and launch a new ray.';};
+$('orbit').onclick=()=>{yaw=.22;pitch=view==='space'?.10:.64;zoom=1;};$('top').onclick=()=>{yaw=0;pitch=Math.PI/2;};$('side').onclick=()=>{yaw=0;pitch=view==='space'?.025:0;};
+$('left').onclick=()=>yaw-=.18;$('right').onclick=()=>yaw+=.18;$('zin').onclick=()=>zoom=Math.min(3,zoom*1.18);$('zout').onclick=()=>zoom=Math.max(.45,zoom/1.18);
+let drag=null;canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);};canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];}};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));},{passive:false});
+new ResizeObserver(()=>{const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);width=r.width;height=r.height;canvas.width=Math.round(width*d);canvas.height=Math.round(height*d);ctx.setTransform(d,0,0,d,0,0);}).observe(canvas);
+function project(p){let x=p[0]*Math.cos(yaw)-p[1]*Math.sin(yaw),y=p[0]*Math.sin(yaw)+p[1]*Math.cos(yaw),z=y*Math.cos(pitch)+p[2]*Math.sin(pitch),up=-y*Math.sin(pitch)+p[2]*Math.cos(pitch),s=view==='space'?height*zoom/(.76*Math.max(1,45-z)):Math.min(width/60,height/45)*zoom;return [width/2+x*s,height/2-up*s,z,s];}
+function frame(now){let dt=Math.min(.05,(now-last)/1000||0);last=now;ctx.clearRect(0,0,width,height);if(view==='space'&&spaceRenderer){if(!paused){spaceTime+=dt*Number($('speed').value);if($('auto').checked)yaw+=dt*.055;}if(now-lastSpace>65){lastSpace=now;const start=performance.now();try{spaceRenderer.render({width,height,quality:Number($('quality').value),scale:autoScale,time:spaceTime,yaw,pitch:Math.abs(pitch)<.008?.008:pitch,zoom,physical:Number($('appearance').value),stars:$('sky').checked?1:0,exposure:Number($('exposure').value),bloom:$('glow').checked?.8:0});$('perf').textContent=`${$('space').width} × ${$('space').height} · numerical light paths`;}catch(e){spaceError=e.message;spaceRenderer=null;setView('lab');}const cost=performance.now()-start;if(cost>90&&autoScale>.6)autoScale=Math.max(.6,autoScale*.9);}}const back=[],front=[],heads=[];
+ function line(a,b,color,alpha=1,lw=1,dash=false){let pa=project(a),pb=project(b);((pa[2]+pb[2])/2<0?back:front).push({pa,pb,color,alpha,lw,dash});}
+ function circle(r,plane,color,alpha=.3){let prev;for(let i=0;i<=100;i++){let a=i*Math.PI/50,p=plane===0?[r*Math.cos(a),r*Math.sin(a),0]:plane===1?[r*Math.cos(a),0,r*Math.sin(a)]:[0,r*Math.cos(a),r*Math.sin(a)];if(prev)line(prev,p,color,alpha);prev=p;}}
+ if(view==='lab'&&$('grid').checked){for(let k=-24;k<=24;k+=4){for(let n=-24;n<24;n+=2){line([k,n,-.12],[k,n+2,-.12],'#34445b',.3);line([n,k,-.12],[n+2,k,-.12],'#34445b',.3);}}}
+ if(view==='lab'&&$('disk').checked)for(let r=6;r<=12;r+=2)circle(r,0,'#a78a60',.25);
+ if(view==='lab'&&$('photon').checked)for(let plane=0;plane<3;plane++)circle(3,plane,'#ffa366',.55);
+ if(preview&&preview.points.length){let p=preview.points[0],q=preview.points[Math.min(18,preview.points.length-1)];line(p,q,'#e8f4ff',.9,3);let pp=project(p);heads.push({p:pp,color:'#fff',label:'Emitter'});}
+ for(const ray of rays){if(!paused)ray.progress=Math.min(ray.distance,ray.progress+dt*9*Number($('speed').value));let end=ray.points[0];
+  for(let i=1;i<ray.points.length;i++){let a=ray.points[i-1],b=ray.points[i];if(a[3]<=ray.progress){if(b[3]>ray.progress){let f=(ray.progress-a[3])/(b[3]-a[3]);end=a.map((v,j)=>v+(b[j]-v)*f);line(a,end,ray.color,.95,2);break;}else{line(a,b,ray.color,.85,1.7);end=b;}}}
+  if($('ghost').checked)for(let i=1;i<ray.points.length;i+=3)line(ray.points[i-1],ray.points[i],ray.color,.2,1,true);
+  if(end&&ray.progress<ray.distance)heads.push({p:project(end),color:ray.color});
+  if(ray.progress>=ray.distance&&!ray.announced){ray.announced=true;let def=ray.deflection===null?'':` · bending ${ray.deflection.toFixed(1)}°`;$('status').textContent=`${ray.outcome} · b = ${ray.b.toFixed(3)} · closest r = ${ray.minR.toFixed(2)}${def}`;}
+ }
+ function paint(lines){ctx.lineCap='round';for(let s of lines){ctx.globalAlpha=s.alpha;ctx.strokeStyle=s.color;ctx.lineWidth=s.lw;ctx.setLineDash(s.dash?[3,5]:[]);ctx.beginPath();ctx.moveTo(s.pa[0],s.pa[1]);ctx.lineTo(s.pb[0],s.pb[1]);ctx.stroke();}ctx.setLineDash([]);ctx.globalAlpha=1;}
+ paint(back);const center=project([0,0,0]),radius=2*center[3];if(view==='lab'){ctx.beginPath();ctx.arc(center[0],center[1],radius,0,Math.PI*2);ctx.fillStyle=$('gravity').checked?'#020307':'#0c1622';ctx.fill();ctx.strokeStyle='#52647b';ctx.lineWidth=1.4;ctx.stroke();}paint(front);
+ // Orthographic sphere occlusion for markers and front path segments.
+ for(let h of heads){let dx=h.p[0]-center[0],dy=h.p[1]-center[1];if(view==='lab'&&h.p[2]<0&&dx*dx+dy*dy<radius*radius)continue;ctx.shadowColor=h.color;ctx.shadowBlur=14;ctx.fillStyle=h.color;ctx.beginPath();ctx.arc(h.p[0],h.p[1],h.label?3:4,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;if(h.label){ctx.font='12px system-ui';ctx.fillText(h.label,h.p[0]+9,h.p[1]-9);}}
+ ctx.fillStyle='#9aabbf';ctx.font='11px system-ui';if(view==='lab')ctx.fillText($('gravity').checked?'Horizon':'Reference sphere (gravity off)',center[0]-radius,center[1]+radius+17);
+ requestAnimationFrame(frame);
+}
+updateAim();setView('space');requestAnimationFrame(frame);
+</script></body></html>
