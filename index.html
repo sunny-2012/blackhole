@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Photon Lab — Black Hole Observatory</title>
 <style>
+#tidal{max-width:1380px;margin:auto;padding:16px}#tide-stage{position:relative;height:clamp(310px,60vh,640px);overflow:hidden;background:#050811;border:1px solid #35465c;border-radius:12px}#tide-stage canvas{position:absolute;inset:0;width:100%;height:100%}.tide-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:14px 0}.tide-controls label{display:grid;gap:5px;font-size:13px}.tide-note{color:#a7b7ca;font-size:13px;line-height:1.55;max-width:920px}
+
 #flight{max-width:1450px;margin:auto;padding:16px}.flight-stage{position:relative;overflow:hidden;border:1px solid #35465c;border-radius:12px;background:#030509;height:clamp(310px,62vh,700px);touch-action:none}.flight-stage canvas{height:100%;width:100%}.flight-frame{position:absolute;inset:0;pointer-events:none;border:14px solid #141e2b;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);box-shadow:inset 0 0 0 2px #425068,inset 0 0 55px #03070b}.flight-frame:after{content:'+';color:#a7f3ff;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:24px monospace}.flight-hud{position:absolute;inset:auto 14px 14px;display:flex;flex-wrap:wrap;gap:12px;padding:10px;background:#07101beb;border:1px solid #344b62;color:#aff0f9;font:13px monospace}.flight-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.flight-controls label{display:flex;align-items:center;gap:8px}.flight-controls input{width:110px}#flight-message{min-height:1.5em;color:#f0d5a2}.flight-note{color:#a7b7ca;font-size:13px;line-height:1.5}
 
 .layout{align-items:start}.viewport{align-self:start;position:sticky;top:0;height:fit-content}#space{height:100%!important}.viewport:fullscreen{height:100vh!important}.viewport:fullscreen #scene{height:100vh!important}@media(max-width:900px){.viewport{position:relative;top:auto}}
@@ -12,14 +14,23 @@
 #flight-end{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:#060a11ee;z-index:2}#flight-end[hidden]{display:none}#flight-end strong{font-size:clamp(20px,4vw,36px)}#flight-end p{color:#afbecd}#flight-end button,#flight-reset{border-color:#7bbcd0}.flight-settings{align-items:center}.flight-settings output{font:12px monospace}.flight-controls button[aria-pressed=true],.flight-controls button:active{background:#a9e7f3;color:#091823}.flight-controls button[data-flight-key]{touch-action:none}
 </style></head><body>
 <header><div><div class="tag">BLACK HOLE OBSERVATORY</div><h1>Photon Lab</h1></div><p>Curved light. Orbiting matter. A window into spacetime.</p></header>
-<div class="viewbar"><button id="space-mode" aria-pressed="true">Space view</button><button id="lab-mode" aria-pressed="false">Light-ray lab</button><button id="cockpit-mode" aria-pressed="false">Cockpit</button><span class="caption" id="viewhint">Lensed space + ray experiments · drag to orbit</span></div><div class="layout" id="observatory"><section class="viewport"><canvas id="space" aria-label="Gravitationally lensed accretion disk and background stars"></canvas><canvas id="scene" aria-label="Rotatable 3D coordinate model of light paths around a Schwarzschild black hole">Your browser needs Canvas support.</canvas><div class="overlay"><strong id="viewtitle">Beyond the event horizon</strong><br><span id="viewdesc">Non-spinning black hole · lensed accretion disk</span><br><span id="perf">Preparing curved light paths…</span></div><div class="camera"><button id="orbit">Hero view</button><button id="top">Top view</button><button id="side">Side view</button><button id="left" aria-label="Rotate camera left">↶ Rotate</button><button id="right" aria-label="Rotate camera right">Rotate ↷</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="full">Fullscreen</button></div></section>
+<div class="viewbar"><button id="space-mode" aria-pressed="true">Space view</button><button id="lab-mode" aria-pressed="false">Light-ray lab</button><button id="cockpit-mode" aria-pressed="false">Cockpit</button><button id="tidal-mode" aria-pressed="false">Tidal Disruption</button><span class="caption" id="viewhint">Lensed space + ray experiments · drag to orbit</span></div><div class="layout" id="observatory"><section class="viewport"><canvas id="space" aria-label="Gravitationally lensed accretion disk and background stars"></canvas><canvas id="scene" aria-label="Rotatable 3D coordinate model of light paths around a Schwarzschild black hole">Your browser needs Canvas support.</canvas><div class="overlay"><strong id="viewtitle">Beyond the event horizon</strong><br><span id="viewdesc">Non-spinning black hole · lensed accretion disk</span><br><span id="perf">Preparing curved light paths…</span></div><div class="camera"><button id="orbit">Hero view</button><button id="top">Top view</button><button id="side">Side view</button><button id="left" aria-label="Rotate camera left">↶ Rotate</button><button id="right" aria-label="Rotate camera right">Rotate ↷</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="full">Fullscreen</button></div></section>
 <aside><div><div id="space-controls"><h2>Observatory</h2><label>Rendering quality<select id="quality"><option value="480">Lightweight · 480px</option><option value="720" selected>Balanced · 720px</option><option value="1100">Detailed · 1100px</option></select></label><label>Disk appearance<select id="appearance"><option value="0" selected>Cinematic · balanced brightness</option><option value="1">Relativistic · Doppler asymmetry</option></select></label><label class="control"><span class="line">Exposure <output id="expout">1.4</output></span><input id="exposure" type="range" min="0.4" max="2.5" step="0.1" value="1.4" aria-label="Exposure"></label><div class="checks"><label><input id="auto" type="checkbox">Slow camera orbit</label><label><input id="sky" type="checkbox" checked>Background stars</label><label><input id="glow" type="checkbox" checked>Camera bloom</label></div><button class="wide" id="snap">Save image</button><p class="caption">The upper arc is the far side of the disk, bent into view. Drag vertically to see the disk from above.</p></div><h2>Launch controls</h2><label class="control"><span class="line">Aim / impact parameter b <input id="bnum" type="number" min="0" max="16" step="0.001" value="5.205" aria-label="Impact parameter in GM/c squared"></span><input id="b" type="range" min="0" max="16" step="0.001" value="5.205" aria-label="Impact parameter"><span class="hint">Distance from the incoming asymptote to the center, in GM/c².</span></label>
 <label class="control"><span class="line">Ray plane tilt <output id="tiltout">0°</output></span><input id="tilt" type="range" min="-90" max="90" value="0" aria-label="Ray plane tilt"></label>
 <div class="row"><button class="primary" id="launch">Launch ray</button><button id="bundle">5-ray fan</button></div><div class="status" id="status" role="status" aria-live="polite">Ready. Launch a ray to reveal its path.</div>
 <h2>Experiments</h2><div class="row"><button data-b="12">Gentle bend</button><button data-b="5.205">Near orbit</button><button data-b="4">Capture</button></div><p class="caption">Near orbit passes just outside the capture threshold, b ≈ 5.196. The fan launches rays in different planes around the incoming axis.</p></div>
 <div><div class="divider"></div><h2>Playback & view</h2><label class="control"><span class="line">Playback speed <output id="speedout">1×</output></span><input id="speed" type="range" min="0.2" max="3" step="0.1" value="1" aria-label="Playback speed"></label><div class="row"><button id="pause">Pause</button><button id="replay">Replay</button><button id="clear">Clear</button></div>
 <div class="checks"><label><input id="gravity" type="checkbox" checked>Ray gravity enabled</label><label><input id="photon" type="checkbox" checked>Photon sphere guide</label><label><input id="disk" type="checkbox" checked>Disk reference rings</label><label><input id="grid" type="checkbox" checked>Coordinate grid</label><label><input id="ghost" type="checkbox">Show complete paths</label></div><p class="caption">Launch rays directly in either view. In Space view, colored paths are educational overlays, drawn on top of the disk. They are not visible photon trails in vacuum. Up to 15 rays stay visible.</p></div></aside></div>
-<section id="flight" hidden>
+<section id="tidal" hidden>
+<div id="tide-stage"><canvas id="tide-scene" aria-label="Ray-traced black hole"></canvas><canvas id="tide-ink" aria-label="Planet and debris trajectories"></canvas></div>
+<div class="tide-controls">
+<label>Encounter<select id="tide-encounter"><option value="strip">Tidal breakup</option><option value="flyby">Distant flyby</option><option value="plunge">Direct plunge</option></select></label>
+<label>Planet structure<select id="tide-planet"><option value="8">Gas giant · breaks at 8 M</option><option value="11">Diffuse giant · breaks at 11 M</option><option value="4">Dense planet · breaks at 4 M</option></select></label>
+<label>Playback speed<select id="tide-speed"><option value="0.5">Half speed</option><option value="1" selected>Normal</option><option value="2">Double speed</option></select></label>
+<button id="tide-start">Start / Reset encounter</button><button id="tide-pause">Pause</button>
+</div><p id="tide-status" role="status"></p>
+<p class="tide-note">Follow the encounter in the black hole’s rest frame. The planet stretches because gravity pulls harder on its near side. At the selected disruption radius, the model releases 640 debris tracers. Their paths follow Schwarzschild gravity and stop at the event horizon (2 M). Outbound tracers have passed 44 M; this alone does not establish permanent escape.</p>
+<p class="tide-note">M = GM/c². The planet types represent illustrative breakup thresholds. Planet size and color are illustrative, and the display advances along a shared simulation clock. The model omits gas pressure, collisions, and the debris’s self-gravity. The black hole and disk are ray traced, while the planet and debris are projected overlays.</p></section><section id="flight" hidden>
 <div class="flight-stage" id="flight-stage"><canvas id="windshield" aria-label="Spacecraft windshield"></canvas><div class="flight-frame"></div><div id="flight-end" hidden><strong>Event horizon crossed</strong><p>Restart to return to the approach and fly again.</p><button id="flight-restart">Restart mission</button></div><div class="flight-hud"><output id="flight-radius">Radius —</output><output id="flight-speed">Speed —</output><output id="flight-radial">Closing —</output><output id="flight-fuel">Fuel —</output><output id="flight-shadow">Shadow —</output><output id="flight-load">Engine load —</output><output id="flight-tides">Relative tides —</output></div></div>
 <div class="flight-controls flight-settings"><label>Windshield resolution <select id="flight-quality"><option value="480">Low · 480 px</option><option value="960" selected>High · 960 px</option><option value="1440">Ultra · 1440 px</option><option value="1920">Max · 1920 px</option></select></label><output id="flight-pixels" aria-label="Actual render resolution"></output><button id="flight-center">Center view</button><button id="flight-reset">Reset mission</button></div><p id="flight-message" role="status">Choose a mission to begin.</p>
 <div class="flight-controls"><button id="flyby">Flyby</button><button id="descent">Direct descent</button><button id="flight-pause">Pause</button><button id="brake" aria-pressed="false">Retro burn off</button><button id="flight-ray">Test light pulse</button><label>Throttle <input id="throttle" type="range" step="any" min="0" max="100" value="0"></label></div>
@@ -190,7 +201,7 @@ $('left').onclick=()=>yaw-=.18;$('right').onclick=()=>yaw+=.18;$('zin').onclick=
 let drag=null;canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);};canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];}};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));},{passive:false});
 new ResizeObserver(()=>{const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);width=r.width;height=r.height;canvas.width=Math.round(width*d);canvas.height=Math.round(height*d);ctx.setTransform(d,0,0,d,0,0);}).observe(canvas);
 function project(p){let x=p[0]*Math.cos(yaw)-p[1]*Math.sin(yaw),y=p[0]*Math.sin(yaw)+p[1]*Math.cos(yaw),z=y*Math.cos(pitch)+p[2]*Math.sin(pitch),up=-y*Math.sin(pitch)+p[2]*Math.cos(pitch),s=view==='space'?height*zoom/(.76*Math.max(1,45-z)):Math.min(width/60,height/45)*zoom;return [width/2+x*s,height/2-up*s,z,s];}
-function frame(now){let dt=Math.min(.05,(now-last)/1000||0);last=now;if(cockpitActive){flightFrame(now,dt);requestAnimationFrame(frame);return;}ctx.clearRect(0,0,width,height);if(view==='space'&&spaceRenderer){if(!paused){spaceTime+=dt*Number($('speed').value);if($('auto').checked)yaw+=dt*.055;}if(now-lastSpace>65){lastSpace=now;const start=performance.now();try{spaceRenderer.render({width,height,quality:Number($('quality').value),scale:autoScale,time:spaceTime,yaw,pitch:Math.abs(pitch)<.008?.008:pitch,zoom,physical:Number($('appearance').value),stars:$('sky').checked?1:0,exposure:Number($('exposure').value),bloom:$('glow').checked?.8:0});$('perf').textContent=`${$('space').width} × ${$('space').height} · numerical light paths`;}catch(e){spaceError=e.message;spaceRenderer=null;setView('lab');}const cost=performance.now()-start;if(cost>90&&autoScale>.6)autoScale=Math.max(.6,autoScale*.9);}}const back=[],front=[],heads=[];
+function frame(now){let dt=Math.min(.05,(now-last)/1000||0);last=now;if(tidalActive){tidalFrame(now,dt);requestAnimationFrame(frame);return;}if(cockpitActive){flightFrame(now,dt);requestAnimationFrame(frame);return;}ctx.clearRect(0,0,width,height);if(view==='space'&&spaceRenderer){if(!paused){spaceTime+=dt*Number($('speed').value);if($('auto').checked)yaw+=dt*.055;}if(now-lastSpace>65){lastSpace=now;const start=performance.now();try{spaceRenderer.render({width,height,quality:Number($('quality').value),scale:autoScale,time:spaceTime,yaw,pitch:Math.abs(pitch)<.008?.008:pitch,zoom,physical:Number($('appearance').value),stars:$('sky').checked?1:0,exposure:Number($('exposure').value),bloom:$('glow').checked?.8:0});$('perf').textContent=`${$('space').width} × ${$('space').height} · numerical light paths`;}catch(e){spaceError=e.message;spaceRenderer=null;setView('lab');}const cost=performance.now()-start;if(cost>90&&autoScale>.6)autoScale=Math.max(.6,autoScale*.9);}}const back=[],front=[],heads=[];
  function line(a,b,color,alpha=1,lw=1,dash=false){let pa=project(a),pb=project(b);((pa[2]+pb[2])/2<0?back:front).push({pa,pb,color,alpha,lw,dash});}
  function circle(r,plane,color,alpha=.3){let prev;for(let i=0;i<=100;i++){let a=i*Math.PI/50,p=plane===0?[r*Math.cos(a),r*Math.sin(a),0]:plane===1?[r*Math.cos(a),0,r*Math.sin(a)]:[0,r*Math.cos(a),r*Math.sin(a)];if(prev)line(prev,p,color,alpha);prev=p;}}
  if(view==='lab'&&$('grid').checked){for(let k=-24;k<=24;k+=4){for(let n=-24;n<24;n+=2){line([k,n,-.12],[k,n+2,-.12],'#34445b',.3);line([n,k,-.12],[n+2,k,-.12],'#34445b',.3);}}}
@@ -335,6 +346,126 @@ function flightFrame(now,dt){
   try{windshield.render({width:stage.clientWidth,height:stage.clientHeight,quality,scale:1,exactResolution:true,time:flightClock,yaw:Math.atan2(s.x,s.y),pitch:Math.asin(s.z/r),zoom:.62,physical:0,stars:1,exposure:1.05,bloom:.5,cameraR:r,lookYaw:s.heading,lookPitch:s.pitch,bank:s.roll});const output=$('windshield');$('flight-pixels').value=`${output.width} × ${output.height}`;}
   catch{windshield=null;message('Windshield rendering unavailable. Flight instruments remain active.');}
  }
+}
+
+
+let tidalActive=false, tidalRenderer, tidalRun, tidalLast=0;
+const tideScene=$('tide-scene'), tideInk=$('tide-ink'), tideCtx=tideInk.getContext('2d');
+const tidePitch=.78, planetSize=1.05;
+function makeEncounter(kind, radius){
+ const offset={flyby:20,strip:15,plunge:2}[kind];
+ return {body:{x:-25,y:offset,vx:.27,vy:0},radius,time:0,paused:false,broken:false,done:false,closest:Infinity,particles:[]};
+}
+function orbitStep(p,h){
+ // Schwarzschild equatorial timelike geodesic, parametrized by proper time.
+ const L=p.x*p.vy-p.y*p.vx;
+ function kick(dt){
+  const r=Math.max(1.9,Math.hypot(p.x,p.y));
+  const f=-(1+3*L*L/(r*r))/(r*r*r)*dt;
+  p.vx+=p.x*f;p.vy+=p.y*f;
+ }
+ kick(h/2);p.x+=p.vx*h;p.y+=p.vy*h;kick(h/2);
+}
+function tidalStep(s,h){
+ if(s.done)return;
+ s.time+=h;
+ if(!s.broken){
+  orbitStep(s.body,h);
+  const p=s.body,r=Math.hypot(p.x,p.y);
+  s.closest=Math.min(s.closest,r);
+  if(r<=2){s.done=true;return;}
+  if(r<=s.radius){
+   s.broken=true;
+   const ux=p.x/r,uy=p.y/r;
+   for(let i=0;i<640;i++){
+    const angle=i*2.39996323, rad=planetSize*Math.sqrt((i+.5)/640);
+    const a=rad*Math.cos(angle),b=rad*Math.sin(angle)*.78;
+    s.particles.push({x:p.x+ux*a-uy*b,y:p.y+uy*a+ux*b,vx:p.vx,vy:p.vy,c:Math.hypot(a,b)/planetSize,state:'moving'});
+   }
+  }else if(r>32&&p.x*p.vx+p.y*p.vy>0){s.done=true;}
+ }else{
+  for(const p of s.particles){
+   if(p.state!=='moving')continue;
+   orbitStep(p,h);
+   const r=Math.hypot(p.x,p.y);
+   if(r<=2)p.state='captured';
+   else if(r>44&&p.x*p.vx+p.y*p.vy>0)p.state='outbound';
+  }
+  if(s.time>340||s.particles.every(p=>p.state!=='moving'))s.done=true;
+ }
+}
+function startTides(){
+ tidalRun=makeEncounter($('tide-encounter').value,Number($('tide-planet').value));
+ $('tide-pause').textContent='Pause';tidalLast=0;
+}
+function toggleTides(active){
+ tidalActive=active;$('tidal').hidden=!active;
+ $('observatory').style.display=active?'none':'';
+ $('tidal-mode').setAttribute('aria-pressed',active);
+ if(active){
+  toggleCockpit(false);
+  $('observatory').style.display='none';
+  for(const id of ['space-mode','lab-mode','cockpit-mode'])$(id).setAttribute('aria-pressed',false);
+  try{tidalRenderer??=new SpaceRenderer(tideScene);}catch{}
+  if(!tidalRun)startTides();
+ }else setView(view);
+}
+$('tidal-mode').onclick=()=>toggleTides(!tidalActive);
+for(const id of ['space-mode','lab-mode','cockpit-mode']){
+ const prev=$(id).onclick;
+ $(id).onclick=()=>{if(tidalActive)toggleTides(false);prev();};
+}
+$('tide-start').onclick=startTides;
+$('tide-pause').onclick=()=>{if(!tidalRun)return;tidalRun.paused=!tidalRun.paused;$('tide-pause').textContent=tidalRun.paused?'Resume':'Pause';};
+function tidalFrame(now,dt){
+ const s=tidalRun;if(!s)return;
+ if(!s.paused&&!s.done){
+  const elapsed=dt*Number($('tide-speed').value)*6;
+  const steps=Math.max(1,Math.ceil(elapsed/.12));
+  for(let i=0;i<steps;i++)tidalStep(s,elapsed/steps);
+ }
+ const w=tideInk.clientWidth,h=tideInk.clientHeight;
+ if(!w||!h)return;
+ if(tideInk.width!==w||tideInk.height!==h){tideInk.width=w;tideInk.height=h;tidalLast=0;}
+ const zoom=Math.min(.72,w/h*.51);
+ if(tidalRenderer&&now-tidalLast>82){
+  tidalLast=now;
+  try{tidalRenderer.render({width:w,height:h,quality:540,scale:1,time:s.time*.045,yaw:0,pitch:tidePitch,zoom,physical:1,stars:1,exposure:1.15,bloom:.55});}
+  catch{tidalRenderer=null;}
+ }
+ tideCtx.clearRect(0,0,w,h);
+ function project(x,y){
+  const k=h*zoom/(.76*(45-y*Math.cos(tidePitch)));
+  return [w/2+k*x,h/2+k*y*Math.sin(tidePitch),k];
+ }
+ if(!tidalRenderer){
+  const k=project(0,0)[2];tideCtx.fillStyle='#020309';tideCtx.strokeStyle='#9d7452';tideCtx.beginPath();tideCtx.arc(w/2,h/2,Math.sqrt(27)*k,0,Math.PI*2);tideCtx.fill();tideCtx.stroke();
+ }
+ if(!s.broken&&Math.hypot(s.body.x,s.body.y)>2){
+  const p=s.body,r=Math.hypot(p.x,p.y),[x,y,k]=project(p.x,p.y);
+  const stretch=1+1.35*Math.min(1,Math.pow(s.radius/r,3));
+  const angle=Math.atan2(p.y*Math.sin(tidePitch),p.x);
+  tideCtx.save();tideCtx.translate(x,y);tideCtx.rotate(angle);
+  const size=Math.max(4,k*planetSize);tideCtx.scale(stretch,1/Math.sqrt(stretch));
+  const light=tideCtx.createRadialGradient(-size*.45,0,size*.04,0,0,size);
+  light.addColorStop(0,'#ffeecc');light.addColorStop(.38,'#d5814d');light.addColorStop(.74,'#75352e');light.addColorStop(1,'#1d1621');
+  tideCtx.fillStyle=light;tideCtx.beginPath();tideCtx.arc(0,0,size,0,Math.PI*2);tideCtx.fill();tideCtx.clip();
+  for(let i=-5;i<=5;i++){
+   const y=i*size/6;tideCtx.strokeStyle=i%2?'#ffd5a54c':'#30142663';tideCtx.lineWidth=size/9;
+   tideCtx.beginPath();tideCtx.moveTo(-size,y);tideCtx.bezierCurveTo(-size*.33,y-size*.24,size*.23,y+size*.19,size,y-size*.08);tideCtx.stroke();
+  }
+  tideCtx.restore();
+ }
+ let captured=0,outbound=0;
+ for(const p of s.particles){
+  if(p.state==='captured'){captured++;continue;}
+  if(p.state==='outbound'){outbound++;continue;}
+  const [x,y,k]=project(p.x,p.y),size=Math.max(.7,k*.12);
+  tideCtx.fillStyle=p.c<.55?'#ffe9b37f':'#ff794b60';tideCtx.fillRect(x,y,size,size);
+ }
+ const status=s.broken?(s.done?'Encounter complete':'Debris stream'):(s.done?(s.closest<=2?'Planet captured intact in this model':'Planet survived the flyby'):'Planet approaching');
+ const summary=status+' · Closest approach '+(Number.isFinite(s.closest)?s.closest.toFixed(1):'—')+' M'+(s.broken?' · '+captured+' captured · '+outbound+' outbound beyond 44 M':'');
+ if($('tide-status').textContent!==summary)$('tide-status').textContent=summary;
 }
 
 updateAim();setView('space');requestAnimationFrame(frame);
