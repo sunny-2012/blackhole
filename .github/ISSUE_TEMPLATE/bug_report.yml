@@ -1,0 +1,22 @@
+name: Bug report
+description: Report a reproducible issue in Photon Lab
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the mode and numeric settings or preset.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, operating system and display/render resolution
+    validations:
+      required: true
