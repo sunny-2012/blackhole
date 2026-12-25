@@ -2,14 +2,19 @@
 
 Notable changes to Photon Lab are recorded here.
 
-## Unreleased
+## 1.0.0 release candidate — 2026-12-25
 
 - Document all four simulator views and reproducible light-ray experiments.
 - Clarify the limits of the optical, flight and tidal models.
 - Establish contribution and manual verification guidance.
-- Adopt MIT licensing (pending maintainer approval).
+- Adopt MIT licensing, approved by the project copyright holder.
 - Add automated regression tests for the existing numerical integrator and JavaScript syntax.
 - Add continuous integration for the regression tests.
+
+## Verification before publishing a stable release
+
+- The eight automated numerical/syntax regression tests pass locally and in the existing GitHub Actions check.
+- Interactive browser and WebGL smoke testing remains outstanding. The source of the simulator is unchanged.
 
 ## Release checklist
 
